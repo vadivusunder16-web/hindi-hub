@@ -1,0 +1,726 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hindi Hub - Language Adventure</title>
+<style>
+:root {
+  --bg:#f5f4ff;
+  --panel:#ffffff;
+  --text:#29254b;
+  --muted:#77748f;
+  --primary:#7357e8;
+  --secondary:#ffb84d;
+  --green:#36b879;
+  --pink:#ff77a8;
+  --border:#e8e4fa;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  transition:.25s;
+}
+body.dark{
+  --bg:#17152b;
+  --panel:#25223e;
+  --text:#f5f1ff;
+  --muted:#b5afd0;
+  --border:#403b60;
+}
+header{
+  background:var(--panel);
+  border-bottom:1px solid var(--border);
+  padding:13px 22px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  position:sticky;
+  top:0;
+  z-index:5;
+}
+.logo{font-size:23px;font-weight:900;color:var(--primary)}
+.stats{display:flex;gap:9px;flex-wrap:wrap}
+.stat{
+  background:var(--bg);
+  padding:9px 12px;
+  border-radius:14px;
+  font-weight:bold;
+}
+.app{display:flex;min-height:calc(100vh - 65px)}
+nav{
+  width:225px;
+  flex-shrink:0;
+  background:var(--panel);
+  padding:18px 12px;
+  border-right:1px solid var(--border);
+}
+nav button{
+  display:block;
+  width:100%;
+  text-align:left;
+  margin:5px 0;
+  padding:13px;
+  border:0;
+  border-radius:13px;
+  background:transparent;
+  color:var(--text);
+  font-size:15px;
+  cursor:pointer;
+}
+nav button:hover,nav button.active{
+  background:#eeeaff;
+  color:#6549d7;
+  font-weight:bold;
+}
+main{flex:1;padding:25px;min-width:0}
+.page{display:none;max-width:1100px;margin:auto}
+.page.active{display:block}
+.hero{
+  background:linear-gradient(120deg,#7357e8,#a28cf8);
+  color:white;
+  border-radius:25px;
+  padding:27px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:20px;
+  margin-bottom:22px;
+}
+.hero h1{font-size:30px;margin:0 0 10px}
+.mascot{font-size:75px}
+.card{
+  background:var(--panel);
+  border:1px solid var(--border);
+  padding:18px;
+  border-radius:19px;
+  margin-bottom:15px;
+}
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+  gap:14px;
+}
+.card h3{margin-top:5px}
+.muted{color:var(--muted)}
+.btn{
+  border:0;
+  background:var(--primary);
+  color:white;
+  padding:11px 17px;
+  border-radius:12px;
+  cursor:pointer;
+  font-weight:bold;
+  margin:4px;
+}
+.btn:hover{filter:brightness(1.1)}
+.btn.secondary{background:var(--secondary);color:#513400}
+.btn.green{background:var(--green)}
+.btn.pink{background:var(--pink)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.progress{
+  height:11px;
+  background:var(--border);
+  border-radius:20px;
+  overflow:hidden;
+  margin:12px 0;
+}
+.progress div{
+  height:100%;
+  background:var(--green);
+  width:0;
+  transition:.3s;
+}
+.map{
+  background:linear-gradient(180deg,#dff6e9,#eff8dc);
+  padding:22px;
+  border-radius:25px;
+  color:#294e3d;
+}
+.map-path{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(135px,1fr));
+  gap:13px;
+}
+.map-node{
+  background:white;
+  border:3px solid #bce8cf;
+  border-radius:20px;
+  text-align:center;
+  padding:16px 8px;
+  cursor:pointer;
+  color:#31533f;
+  box-shadow:0 4px 0 #b5ddc6;
+}
+.map-node.done{border-color:#32b878}
+.map-node.locked{opacity:.55}
+.lesson-option{
+  display:block;
+  width:100%;
+  padding:13px;
+  margin:9px 0;
+  border:2px solid var(--border);
+  background:var(--bg);
+  border-radius:12px;
+  color:var(--text);
+  cursor:pointer;
+  text-align:left;
+}
+.lesson-option:hover{border-color:var(--primary)}
+.lesson-option.correct{border-color:var(--green);background:#e1f8eb;color:#155a37}
+.lesson-option.wrong{border-color:#ff7777;background:#ffe9e9;color:#8d2929}
+.chest{
+  text-align:center;
+  padding:20px;
+  border:2px solid var(--border);
+  border-radius:20px;
+  background:var(--panel);
+}
+.chest-icon{font-size:52px}
+.chest.locked{opacity:.75}
+.chest.claimed{border-color:#35bd7d}
+input,select{
+  padding:11px;
+  border:1px solid var(--border);
+  border-radius:10px;
+  background:var(--bg);
+  color:var(--text);
+  max-width:100%;
+}
+.small{font-size:13px}
+.lesson-content{
+  line-height:1.8;
+  background:var(--bg);
+  border-radius:15px;
+  padding:16px;
+  margin:15px 0;
+}
+footer{text-align:center;color:var(--muted);padding:25px}
+@media(max-width:720px){
+  .app{display:block}
+  nav{width:100%;display:flex;overflow-x:auto;padding:8px}
+  nav button{min-width:max-content;width:auto}
+  main{padding:14px}
+  header{flex-wrap:wrap}
+  .hero{padding:19px}
+  .hero h1{font-size:23px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">🦉 Hindi Hub</div>
+  <div class="stats">
+    <div class="stat">⭐ <span id="stars">0</span></div>
+    <div class="stat">💎 <span id="gems">0</span></div>
+    <div class="stat">⚡ <span id="xp">0</span> XP</div>
+    <div class="stat">🏆 Level <span id="level">1</span></div>
+  </div>
+</header>
+
+<div class="app">
+<nav id="navigation">
+  <button class="active" data-page="home">🏠 Home</button>
+  <button data-page="map">🗺️ Adventure Map</button>
+  <button data-page="lessons">📚 Lessons</button>
+  <button data-page="games">🎮 Games</button>
+  <button data-page="chests">🎁 Treasure Chests</button>
+  <button data-page="features">🌍 Learning Worlds</button>
+  <button data-page="shop">🛍️ Reward Shop</button>
+  <button data-page="profile">👤 Profile & Settings</button>
+</nav>
+
+<main>
+<section class="page active" id="home">
+  <div class="hero">
+    <div>
+      <h1>Welcome to your Hindi Adventure!</h1>
+      <p>Learn Hindi, explore new worlds and unlock treasure.</p>
+      <button class="btn secondary" onclick="showPage('map')">Start Adventure →</button>
+    </div>
+    <div class="mascot">🦉</div>
+  </div>
+  <div class="grid">
+    <div class="card">
+      <h3>📚 Lesson Progress</h3>
+      <h2 id="homeLessons">0 / 30</h2>
+      <div class="progress"><div id="homeProgress"></div></div>
+      <p class="muted">Complete lessons to unlock treasure.</p>
+    </div>
+    <div class="card">
+      <h3>🎁 Treasure Progress</h3>
+      <h2 id="homeChests">0 / 10</h2>
+      <p class="muted">Finish all lessons in a chest group.</p>
+    </div>
+    <div class="card">
+      <h3>🎮 Games Played</h3>
+      <h2 id="gamesPlayed">0</h2>
+      <p class="muted">Games give XP, not lesson completion.</p>
+    </div>
+  </div>
+  <div class="card">
+    <h2>🌟 Your Next Adventure</h2>
+    <p id="nextLesson">Start with Lesson 1: Hindi Swar.</p>
+    <button class="btn" onclick="continueLearning()">Continue Learning</button>
+  </div>
+</section>
+
+<section class="page" id="map">
+  <h1>🗺️ Hindi Adventure Map</h1>
+  <p class="muted">Travel through ten Hindi learning worlds.</p>
+  <div class="map">
+    <div class="map-path" id="mapNodes"></div>
+  </div>
+</section>
+
+<section class="page" id="lessons">
+  <h1>📚 Hindi Lesson Library</h1>
+  <p class="muted">Every lesson has a learning section and a quiz. Pass the quiz to complete it.</p>
+  <div class="card">
+    <input id="lessonSearch" placeholder="Search lessons..." oninput="renderLessons()">
+    <select id="worldFilter" onchange="renderLessons()">
+      <option value="all">All worlds</option>
+    </select>
+  </div>
+  <div class="grid" id="lessonList"></div>
+</section>
+
+<section class="page" id="lessonView">
+  <button class="btn" onclick="showPage('lessons')">← Back to lessons</button>
+  <div class="card">
+    <h1 id="lessonTitle"></h1>
+    <p id="lessonWorld" class="muted"></p>
+    <div class="lesson-content" id="lessonExplanation"></div>
+    <div id="quizArea"></div>
+  </div>
+</section>
+
+<section class="page" id="games">
+  <h1>🎮 Games Arena</h1>
+  <p class="muted">Games are separate from lessons. They earn XP but never unlock treasure chests.</p>
+  <div class="grid" id="gameList"></div>
+  <div class="card" id="gameArea" style="display:none">
+    <h2 id="gameTitle"></h2>
+    <div id="gameContent"></div>
+    <button class="btn" onclick="closeGame()">Exit Game</button>
+  </div>
+</section>
+
+<section class="page" id="chests">
+  <h1>🎁 Treasure Chest Kingdom</h1>
+  <p>Complete every lesson in a chest group to unlock its treasure.</p>
+  <div class="grid" id="chestList"></div>
+</section>
+
+<section class="page" id="features">
+  <h1>🌍 Explore Learning Worlds</h1>
+  <div class="grid" id="featureList"></div>
+</section>
+
+<section class="page" id="shop">
+  <h1>🛍️ Reward Shop</h1>
+  <p class="muted">Spend gems earned from treasure chests.</p>
+  <div class="grid" id="shopList"></div>
+</section>
+
+<section class="page" id="profile">
+  <h1>👤 Learner Profile</h1>
+  <div class="card">
+    <label>Your learner name</label><br><br>
+    <input id="playerName" placeholder="Enter your name">
+    <button class="btn" onclick="saveName()">Save Name</button>
+    <h3 id="profileName">Hindi Explorer</h3>
+    <p>⭐ Stars: <span id="profileStars"></span></p>
+    <p>💎 Gems: <span id="profileGems"></span></p>
+    <p>⚡ XP: <span id="profileXP"></span></p>
+    <p>📚 Completed lessons: <span id="profileLessons"></span> / 30</p>
+  </div>
+  <div class="card">
+    <h2>🎨 Appearance Settings</h2>
+    <button class="btn" onclick="setTheme('light')">☀️ Light</button>
+    <button class="btn" onclick="setTheme('dark')">🌙 Dark</button>
+    <button class="btn pink" onclick="setTheme('pink')">🌸 Pink</button>
+    <button class="btn green" onclick="setTheme('mint')">🌿 Mint</button>
+    <button class="btn secondary" onclick="setTheme('sunset')">🌅 Sunset</button>
+  </div>
+  <div class="card">
+    <h2>💾 Progress Management</h2>
+    <p>Your progress is stored in this browser on this device.</p>
+    <button class="btn pink" onclick="resetProgress()">Reset All Progress</button>
+  </div>
+</section>
+</main>
+</div>
+<footer>Hindi Hub • Learn • Play • Explore • Master Hindi</footer>
+
+<script>
+const lessons = [
+["Hindi Swar","Word Village","अ आ इ ई उ ऊ","Hindi vowels are called स्वर (Swar). Learn अ, आ, इ, ई, उ and ऊ. Example: अनार, आम, इमली, ईख, उल्लू, ऊन.","अ","अ"],
+["Hindi Vyanjan","Word Village","क ख ग घ ङ","Consonants are called व्यंजन (Vyanjan). Examples: क से कमल, ख से खरगोश, ग से गमला.","क","क"],
+["Greetings","Word Village","नमस्ते","नमस्ते means Hello. आप कैसे हैं? means How are you? धन्यवाद means Thank you.","Hello","नमस्ते"],
+["Numbers 1–10","Number Kingdom","एक दो तीन चार पाँच","Hindi numbers: एक (1), दो (2), तीन (3), चार (4), पाँच (5), छह (6), सात (7), आठ (8), नौ (9), दस (10).","तीन","तीन"],
+["Colours","Number Kingdom","लाल नीला हरा पीला","लाल = Red, नीला = Blue, हरा = Green, पीला = Yellow, काला = Black, सफेद = White.","हरा","हरा"],
+["Family","Grammar Forest","माता पिता भाई बहन","परिवार means family. माता means mother, पिता means father, भाई means brother, बहन means sister.","बहन","बहन"],
+["Animals","Grammar Forest","शेर हाथी घोड़ा","शेर = Lion, हाथी = Elephant, घोड़ा = Horse, कुत्ता = Dog, बिल्ली = Cat.","हाथी","हाथी"],
+["Birds","Grammar Forest","कौआ मोर तोता","कौआ = Crow, मोर = Peacock, तोता = Parrot, कबूतर = Pigeon.","मोर","मोर"],
+["Fruits","Grammar Forest","सेब आम केला","सेब = Apple, आम = Mango, केला = Banana, अंगूर = Grapes, संतरा = Orange.","आम","आम"],
+["Vegetables","Grammar Forest","आलू टमाटर प्याज","आलू = Potato, टमाटर = Tomato, प्याज = Onion, गाजर = Carrot.","गाजर","गाजर"],
+["Nouns","Reading Castle","संज्ञा","संज्ञा is a naming word. It names a person, place, animal or thing. Examples: राम, दिल्ली, किताब.","संज्ञा","संज्ञा"],
+["Pronouns","Reading Castle","सर्वनाम","सर्वनाम replaces a noun. Examples: मैं (I), तुम (you), वह (he/she/that), हम (we).","मैं","मैं"],
+["Verbs","Reading Castle","क्रिया","क्रिया tells us about an action. Examples: खाना (eat), पढ़ना (read), खेलना (play), लिखना (write).","खेलना","खेलना"],
+["Adjectives","Reading Castle","विशेषण","विशेषण describes a noun. Examples: अच्छा लड़का, लाल फूल, बड़ा घर.","विशेषण","विशेषण"],
+["Gender","Reading Castle","लिंग","Hindi nouns can be पुल्लिंग (masculine) or स्त्रीलिंग (feminine). Example: लड़का and लड़की.","स्त्रीलिंग","स्त्रीलिंग"],
+["Singular and Plural","Sentence City","वचन","एकवचन means singular; बहुवचन means plural. Example: लड़का → लड़के; किताब → किताबें.","बहुवचन","बहुवचन"],
+["Simple Sentences","Sentence City","मैं पढ़ता हूँ","A simple Hindi sentence can be: मैं स्कूल जाता हूँ। This means I go to school.","I go to school","मैं स्कूल जाता हूँ।"],
+["Question Words","Sentence City","क्या कौन कहाँ","क्या = What, कौन = Who, कहाँ = Where, कब = When, क्यों = Why.","कहाँ","कहाँ"],
+["Daily Routine","Sentence City","मैं उठता हूँ","मैं सुबह उठता हूँ। = I wake up in the morning. मैं पढ़ता हूँ। = I study.","I study","मैं पढ़ता हूँ।"],
+["Days of the Week","Sentence City","सोमवार मंगलवार","सोमवार = Monday, मंगलवार = Tuesday, बुधवार = Wednesday, गुरुवार = Thursday, शुक्रवार = Friday, शनिवार = Saturday, रविवार = Sunday.","रविवार","रविवार"],
+["Months","Speaking Island","जनवरी फरवरी मार्च","जनवरी = January, फरवरी = February, मार्च = March, अप्रैल = April, मई = May, जून = June.","मार्च","मार्च"],
+["Weather","Speaking Island","गर्मी सर्दी बारिश","गर्मी = Summer/heat, सर्दी = Cold/winter, बारिश = Rain, हवा = Wind.","बारिश","बारिश"],
+["Food","Speaking Island","रोटी चावल पानी","रोटी = Flatbread, चावल = Rice, पानी = Water, दूध = Milk, फल = Fruit.","पानी","पानी"],
+["At School","Speaking Island","विद्यालय शिक्षक पुस्तक","विद्यालय = School, शिक्षक = Teacher, पुस्तक = Book, कलम = Pen.","पुस्तक","पुस्तक"],
+["Directions","Speaking Island","दायाँ बायाँ सीधा","दायाँ = Right, बायाँ = Left, सीधा = Straight, पीछे = Behind, आगे = Ahead.","बायाँ","बायाँ"],
+["Synonyms","Story Castle","पर्यायवाची","पर्यायवाची शब्द have similar meanings. Example: सूर्य and रवि both refer to the Sun.","पर्यायवाची","पर्यायवाची"],
+["Antonyms","Story Castle","विलोम शब्द","विलोम शब्द have opposite meanings. Example: दिन–रात, अच्छा–बुरा, छोटा–बड़ा.","विलोम शब्द","विलोम शब्द"],
+["Reading Practice","Story Castle","छोटी कहानी","Read simple Hindi sentences slowly. Example: राम आम खाता है। सीता किताब पढ़ती है।","राम","राम"],
+["Conversation","Story Castle","आपका नाम क्या है?","आपका नाम क्या है? means What is your name? मेरा नाम ___ है means My name is ___.","What is your name?","आपका नाम क्या है?"],
+["Writing Practice","Master Castle","मेरा विद्यालय","मेरा विद्यालय बहुत अच्छा है। मैं विद्यालय में पढ़ता हूँ। मेरे शिक्षक अच्छे हैं।","School","विद्यालय"],
+["Final Hindi Challenge","Master Castle","हिंदी में आपका स्वागत है","Use your vocabulary, grammar and sentence skills together. Read, understand and answer carefully.","Welcome","स्वागत"]
+];
+
+const chestGroups = [
+["Word Village",1,3,20,5],
+["Number Kingdom",4,5,25,7],
+["Grammar Forest",6,10,30,10],
+["Reading Castle",11,15,35,12],
+["Sentence City",16,20,40,15],
+["Speaking Island",21,25,45,18],
+["Story Castle",26,30,50,20],
+["Vocabulary Chest",1,10,30,10],
+["Grammar Master Chest",11,20,60,25],
+["Hindi Master Chest",21,30,100,50]
+];
+
+const games = [
+["⚡ Quick Quiz","Answer Hindi questions against the clock."],
+["🧩 Word Match","Match Hindi words with their English meanings."],
+["🔤 Letter Builder","Choose the correct Hindi letters."],
+["🧠 Memory Master","Remember words and answer questions."],
+["🏃 Speed Challenge","Answer as many questions as you can."],
+["📝 Sentence Builder","Choose the correct Hindi sentence."],
+["🔎 Vocabulary Detective","Identify the meaning of a Hindi word."],
+["🎯 Grammar Target","Practise nouns, verbs and pronouns."],
+["🌟 Mixed Master","A mixture of vocabulary and grammar."],
+["📖 Story Quiz","Answer questions about a short Hindi story."]
+];
+
+const features = [
+["📖 Story World","Read interactive stories, choose story paths, learn character vocabulary, answer comprehension questions and unlock story chapters."],
+["📚 Vocabulary Master Lab","Daily words, flashcards, synonyms, antonyms, picture-word matching and a personal vocabulary notebook."],
+["🏰 Grammar Kingdom","Nouns, pronouns, verbs, adjectives, gender, number and sentence correction."],
+["🎤 Speaking Studio","Listen to Hindi words, practise pronunciation, explore conversations, use speaking prompts and practise topic challenges."],
+["✍️ Writing Academy","Matras, spelling, letter writing, sentence construction and paragraph writing."],
+["🏆 Tournament Arena","Daily challenges, weekly competitions, personal bests, topic competitions and trophies."],
+["♾️ Infinite Learning Universe","Unlimited practice, mistake revision, daily quests, adaptive difficulty and unlockable regions."]
+];
+
+let state = loadState();
+let currentLesson = null;
+let currentQuestion = 0;
+let quizScore = 0;
+let selectedGame = -1;
+let gameQuestion = 0;
+let gameScore = 0;
+let gameQuestions = [];
+
+function loadState(){
+  const defaults={xp:0,gems:0,stars:0,completed:[],claimed:[],gamesPlayed:0,name:"Hindi Explorer",theme:"light",owned:[]};
+  try{
+    const saved=JSON.parse(localStorage.getItem("hindiHubSave"));
+    if(!saved || typeof saved!=="object") return defaults;
+    return {...defaults,...saved,
+      completed:Array.isArray(saved.completed)?saved.completed:[],
+      claimed:Array.isArray(saved.claimed)?saved.claimed:[],
+      owned:Array.isArray(saved.owned)?saved.owned:[]
+    };
+  }catch(e){return defaults}
+}
+function save(){
+  localStorage.setItem("hindiHubSave",JSON.stringify(state));
+  updateStats();
+}
+function updateStats(){
+  document.getElementById("stars").textContent=state.stars;
+  document.getElementById("gems").textContent=state.gems;
+  document.getElementById("xp").textContent=state.xp;
+  document.getElementById("level").textContent=Math.floor(state.xp/100)+1;
+  document.getElementById("homeLessons").textContent=state.completed.length+" / 30";
+  document.getElementById("homeProgress").style.width=(state.completed.length/30*100)+"%";
+  document.getElementById("homeChests").textContent=state.claimed.length+" / 10";
+  document.getElementById("gamesPlayed").textContent=state.gamesPlayed;
+  document.getElementById("profileStars").textContent=state.stars;
+  document.getElementById("profileGems").textContent=state.gems;
+  document.getElementById("profileXP").textContent=state.xp;
+  document.getElementById("profileLessons").textContent=state.completed.length;
+  document.getElementById("profileName").textContent=state.name;
+  document.getElementById("playerName").value=state.name;
+  const next=lessons.findIndex((l,i)=>!state.completed.includes(i));
+  document.getElementById("nextLesson").textContent=next<0?"Amazing! You completed all 30 lessons.":`Continue with Lesson ${next+1}: ${lessons[next][0]}.`;
+}
+function showPage(id){
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===id));
+  if(id==="map")renderMap();
+  if(id==="lessons")renderLessons();
+  if(id==="chests")renderChests();
+  if(id==="games")renderGames();
+  if(id==="features")renderFeatures();
+  if(id==="shop")renderShop();
+  updateStats();
+}
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
+
+function continueLearning(){
+  const i=lessons.findIndex((l,n)=>!state.completed.includes(n));
+  if(i<0){showPage("chests");return}
+  openLesson(i);
+}
+function renderMap(){
+  document.getElementById("mapNodes").innerHTML=lessons.map((l,i)=>{
+    const done=state.completed.includes(i);
+    return `<div class="map-node ${done?'done':''}" onclick="openLesson(${i})">
+      <div style="font-size:29px">${done?'✅':'📍'}</div>
+      <b>Lesson ${i+1}</b><br>${l[0]}
+    </div>`;
+  }).join("");
+}
+function renderLessons(){
+  const search=(document.getElementById("lessonSearch").value||"").toLowerCase();
+  const filter=document.getElementById("worldFilter").value;
+  document.getElementById("lessonList").innerHTML=lessons.map((l,i)=>({l,i})).filter(x=>
+    (filter==="all"||x.l[1]===filter)&&
+    (x.l[0].toLowerCase().includes(search)||x.l[1].toLowerCase().includes(search))
+  ).map(({l,i})=>`
+    <div class="card">
+      <div>${state.completed.includes(i)?'✅ Completed':'📘 Lesson '+(i+1)}</div>
+      <h3>${l[0]}</h3><p class="muted">${l[1]}</p>
+      <button class="btn" onclick="openLesson(${i})">${state.completed.includes(i)?'Replay':'Start Lesson'}</button>
+    </div>`).join("");
+}
+function openLesson(i){
+  currentLesson=i;currentQuestion=0;quizScore=0;
+  showPage("lessonView");
+  const l=lessons[i];
+  document.getElementById("lessonTitle").textContent="Lesson "+(i+1)+": "+l[0];
+  document.getElementById("lessonWorld").textContent="🌍 "+l[1];
+  document.getElementById("lessonExplanation").innerHTML=
+    `<h2>${l[2]}</h2><p>${l[3]}</p><p><b>Remember:</b> Read the explanation carefully, then complete the quiz.</p>
+    <button class="btn" onclick="speakText(${i})">🔊 Listen</button>`;
+  renderQuestion();
+}
+function speakText(i){
+  if(!("speechSynthesis" in window)){alert("Speech is not supported in this browser.");return}
+  const u=new SpeechSynthesisUtterance(lessons[i][2]);
+  u.lang="hi-IN";speechSynthesis.speak(u);
+}
+function renderQuestion(){
+  const i=currentLesson,l=lessons[i];
+  const area=document.getElementById("quizArea");
+  const questions=[
+    {q:"Which option is the main Hindi topic of this lesson?",a:l[4],opts:[l[4],"विद्यालय","धन्यवाद","किताब"]},
+    {q:"Choose the correct lesson word or expression.",a:l[5],opts:[l[5],"काला","पानी","खेलना"]},
+    {q:"Which option did you learn in the explanation?",a:l[4],opts:[l[4],"सूरज","किताब","घर"]}
+  ];
+  if(currentQuestion>=questions.length){
+    if(quizScore===questions.length){
+      completeLesson(i);
+      area.innerHTML=`<h2>🎉 Lesson completed!</h2><p>You answered all three questions correctly.</p>
+      <p>+20 XP • +2 stars</p><button class="btn green" onclick="showPage('lessons')">Back to Lessons</button>
+      <button class="btn" onclick="continueLearning()">Next Lesson</button>`;
+    }else{
+      area.innerHTML=`<h2>Almost there!</h2><p>You got ${quizScore} out of ${questions.length} correct.</p>
+      <p>Review the explanation and try the full quiz again. You need all answers correct to complete the lesson.</p>
+      <button class="btn" onclick="restartQuiz()">Try Again</button>`;
+    }
+    return;
+  }
+  const q=questions[currentQuestion];
+  const opts=shuffle([...q.opts]);
+  area.innerHTML=`<hr><h2>📝 Quiz ${currentQuestion+1} of 3</h2>
+  <h3>${q.q}</h3><div id="answerOptions"></div><p id="answerFeedback"></p>`;
+  opts.forEach(opt=>{
+    const b=document.createElement("button");
+    b.className="lesson-option";b.textContent=opt;
+    b.onclick=()=>{
+      if(area.dataset.answered==="yes")return;
+      area.dataset.answered="yes";
+      const correct=opt===q.a;
+      if(correct){quizScore++;b.classList.add("correct")}
+      else{b.classList.add("wrong")}
+      document.getElementById("answerFeedback").textContent=correct?"Correct! 🌟":"Not quite. Correct answer: "+q.a;
+      const next=document.createElement("button");
+      next.className="btn";next.textContent=currentQuestion===2?"Finish Quiz":"Next Question";
+      next.onclick=()=>{currentQuestion++;area.dataset.answered="no";renderQuestion()};
+      area.appendChild(next);
+    };
+    document.getElementById("answerOptions").appendChild(b);
+  });
+  area.dataset.answered="no";
+}
+function restartQuiz(){currentQuestion=0;quizScore=0;renderQuestion()}
+function completeLesson(i){
+  if(!state.completed.includes(i)){
+    state.completed.push(i);
+    state.xp+=20;state.stars+=2;
+    save();
+  }
+}
+function shuffle(arr){
+  for(let i=arr.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [arr[i],arr[j]]=[arr[j],arr[i]];
+  }
+  return arr;
+}
+function renderChests(){
+  document.getElementById("chestList").innerHTML=chestGroups.map((c,i)=>{
+    const [name,start,end,gems,stars]=c;
+    const total=end-start+1;
+    const done=lessons.slice(start-1,end).filter((_,j)=>state.completed.includes(start-1+j)).length;
+    const claimed=state.claimed.includes(i);
+    const unlocked=done===total;
+    return `<div class="chest ${claimed?'claimed':!unlocked?'locked':''}">
+      <div class="chest-icon">${claimed?'🏆':unlocked?'🎁':'🔒'}</div>
+      <h3>${name}</h3>
+      <p>Lessons ${start}–${end}</p>
+      <h2>${done}/${total}</h2>
+      <div class="progress"><div style="width:${done/total*100}%"></div></div>
+      <p>💎 ${gems} gems • ⭐ ${stars} stars</p>
+      <p>${claimed?'Reward claimed!':unlocked?'All lessons completed!':'Complete every lesson to unlock'}</p>
+      <button class="btn ${unlocked?'green':''}" ${!unlocked||claimed?'disabled':''} onclick="claimChest(${i})">
+        ${claimed?'Claimed':unlocked?'Open Chest':'Locked'}
+      </button>
+    </div>`;
+  }).join("");
+}
+function claimChest(i){
+  const c=chestGroups[i];
+  const complete=lessons.slice(c[1]-1,c[2]).every((_,j)=>state.completed.includes(c[1]-1+j));
+  if(!complete||state.claimed.includes(i))return;
+  state.claimed.push(i);
+  state.gems+=c[3];state.stars+=c[4];
+  save();renderChests();
+}
+function renderGames(){
+  document.getElementById("gameList").innerHTML=games.map((g,i)=>`
+    <div class="card">
+      <h3>${g[0]}</h3><p>${g[1]}</p>
+      <button class="btn" onclick="startGame(${i})">Play Game</button>
+    </div>`).join("");
+}
+function startGame(i){
+  selectedGame=i;gameQuestion=0;gameScore=0;
+  gameQuestions=shuffle(lessons.map((l,n)=>({q:l[0]+": "+l[2],a:l[4],opts:shuffle([l[4],"पानी","विद्यालय","धन्यवाद"])}))).slice(0,5);
+  document.getElementById("gameArea").style.display="block";
+  document.getElementById("gameTitle").textContent=games[i][0];
+  renderGameQuestion();
+}
+function renderGameQuestion(){
+  const box=document.getElementById("gameContent");
+  if(gameQuestion>=5){
+    const earned=gameScore*5;
+    state.xp+=earned;state.gamesPlayed++;save();
+    box.innerHTML=`<h2>🏆 Game Over!</h2><p>Score: ${gameScore}/5</p><p>Earned ${earned} XP!</p><p>Remember: game XP never counts toward chest unlocks.</p>`;
+    return;
+  }
+  const q=gameQuestions[gameQuestion];
+  box.innerHTML=`<h3>Question ${gameQuestion+1}/5</h3><p>${q.q}</p>`;
+  q.opts.forEach(o=>{
+    const b=document.createElement("button");
+    b.className="lesson-option";b.textContent=o;
+    b.onclick=()=>{
+      if(b.dataset.done)return;
+      b.dataset.done="yes";
+      if(o===q.a){gameScore++;b.classList.add("correct")}
+      else b.classList.add("wrong");
+      const n=document.createElement("button");
+      n.className="btn";n.textContent="Next";n.onclick=()=>{gameQuestion++;renderGameQuestion()};
+      box.appendChild(n);
+    };
+    box.appendChild(b);
+  });
+}
+function closeGame(){document.getElementById("gameArea").style.display="none"}
+function renderFeatures(){
+  document.getElementById("featureList").innerHTML=features.map(f=>`
+    <div class="card"><h3>${f[0]}</h3><p>${f[1]}</p></div>`).join("");
+}
+const shopItems=[
+["🐼 Panda Companion",50],["🦊 Fox Companion",70],["🐯 Tiger Companion",100],
+["🐸 Frog Companion",40],["🦄 Unicorn Companion",150],
+["🌌 Midnight Theme",60],["🌸 Pink Theme",60],["🌿 Forest Theme",60],
+["🏰 Castle Decoration",80],["🌈 Rainbow Decoration",100]
+];
+function renderShop(){
+  document.getElementById("shopList").innerHTML=shopItems.map((x,i)=>{
+    const owned=state.owned.includes(i);
+    return `<div class="card"><h3>${x[0]}</h3><p>💎 ${x[1]} gems</p>
+    <button class="btn" ${owned?'disabled':''} onclick="buyItem(${i})">${owned?'Owned':'Purchase'}</button></div>`;
+  }).join("");
+}
+function buyItem(i){
+  const item=shopItems[i];
+  if(state.owned.includes(i)||state.gems<item[1])return;
+  state.gems-=item[1];state.owned.push(i);save();renderShop();
+}
+function saveName(){
+  const n=document.getElementById("playerName").value.trim();
+  if(n){state.name=n;save()}
+}
+function setTheme(t){
+  state.theme=t;
+  document.body.className=t==="dark"?"dark":"";
+  const themes={
+    pink:["#fff0f6","#fff","#493044","#ff77a8"],
+    mint:["#eafff3","#fff","#234a39","#36b879"],
+    sunset:["#fff2df","#fff","#56351d","#e38a45"]
+  };
+  if(themes[t]){
+    const [bg,panel,text,primary]=themes[t];
+    document.documentElement.style.setProperty("--bg",bg);
+    document.documentElement.style.setProperty("--panel",panel);
+    document.documentElement.style.setProperty("--text",text);
+    document.documentElement.style.setProperty("--primary",primary);
+  }else{
+    document.documentElement.style.removeProperty("--bg");
+    document.documentElement.style.removeProperty("--panel");
+    document.documentElement.style.removeProperty("--text");
+    document.documentElement.style.removeProperty("--primary");
+  }
+  if(t==="dark")document.body.classList.add("dark");
+  save();
+}
+function resetProgress(){
+  if(!confirm("Reset all Hindi Hub progress? This cannot be undone."))return;
+  localStorage.removeItem("hindiHubSave");
+  state=loadState();setTheme("light");location.reload();
+}
+function init(){
+  const filter=document.getElementById("worldFilter");
+  [...new Set(lessons.map(l=>l[1]))].forEach(w=>{
+    const o=document.createElement("option");o.value=w;o.textContent=w;filter.appendChild(o);
+  });
+  updateStats();
+  setTheme(state.theme||"light");
+  renderMap();renderLessons();renderChests();renderGames();renderFeatures();renderShop();
+}
+init();
+</script>
+</body>
+</html>
